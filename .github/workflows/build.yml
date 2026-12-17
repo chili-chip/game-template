@@ -240,6 +240,46 @@ jobs:
           name: emscripten-build
           path: ${{runner.workspace}}/main/build
 
+  # Android app (APK) from 32blit-sdk/android. Debug-signed: fine to install by
+  # hand. Play Store builds need your own key: see the 32blit-sdk Android docs.
+  android:
+    runs-on: ubuntu-24.04
+
+    env:
+      RELEASE_FILE: ${{github.event.repository.name}}-${{github.event.release.tag_name}}-ANDROID.apk
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          path: main
+
+      - name: Checkout 32Blit API
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          repository: chili-chip/32blit-sdk
+          path: 32blit-sdk
+
+      - name: Install the 32blit tools
+        run: pip3 install --user --break-system-packages 32blit "bitstring<5"
+
+      # Pushes build one ABI to keep CI short; releases build all of them.
+      - name: Build
+        working-directory: 32blit-sdk/android
+        run: ./gradlew assembleDebug --no-daemon -Pgame=$GITHUB_WORKSPACE/main ${{ github.event_name != 'release' && '-Pabis=arm64-v8a' || '' }}
+
+      - name: Rename the APK
+        run: cp 32blit-sdk/android/app/build/outputs/apk/debug/app-debug.apk "$RELEASE_FILE"
+
+      - name: Upload the APK
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ github.event_name == 'release' && 'release-ANDROID' || 'game-apk' }}
+          path: ${{env.RELEASE_FILE}}
+          if-no-files-found: error
+
   deploy-pages:
     if: github.ref == 'refs/heads/main'
     needs: build
@@ -271,7 +311,7 @@ jobs:
   # It runs even when one platform failed, so the others still get published.
   publish:
     if: ${{ !cancelled() && github.event_name == 'release' }}
-    needs: build
+    needs: [build, android]
     runs-on: ubuntu-latest
     permissions:
       contents: write
