@@ -137,6 +137,20 @@ Platform and editor specific instructions are in the
 [Setup section of the docs](https://sdk.chilichip.eu/setup/linux/)
 (for [Visual Studio](https://sdk.chilichip.eu/setup/visual-studio/), follow the "Option 2" instructions, as the template does not contain a solution file)
 
+## Building for Android
+
+The same game builds as an Android app with on-screen touch controls. With the Android SDK
+installed, run Gradle from the `android` folder of `32blit-sdk`:
+
+```
+cd ../32blit-sdk/android
+./gradlew assembleDebug -Pgame=../../your-game
+```
+
+The APK is in `app/build/outputs/apk/debug/`. The app name, version and icon come from
+`metadata.yml`. CI builds an APK on every push, and attaches one to every release.
+Full guide, options and Play Store signing: <https://sdk.chilichip.eu/setup/android/>.
+
 ## VS Code Setup (Optional but Recommended)
 
 For the best development experience with VS Code, install these extensions:
