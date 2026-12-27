@@ -25,7 +25,7 @@ include(FetchContent)
 FetchContent_Declare(
   chili-game-sdk
   GIT_REPOSITORY https://github.com/chili-chip/chili-game-sdk.git
-  GIT_TAG v0.1.1
+  GIT_TAG v0.2.0
 )
 FetchContent_MakeAvailable(chili-game-sdk)
 
