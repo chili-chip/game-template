@@ -131,6 +131,23 @@ Every push builds the game for each platform. The VGC jobs upload `game-blit` (r
 console) and `game-uf2` as workflow artifacts, and check that the `.blit` is built for the VGC Zero.
 Publishing a GitHub release also attaches `game.blit` to it.
 
+### Publish from CI
+
+Publishing a GitHub release can also upload the `.blit` to [Chili Platform](https://platform.chilichip.eu). This is off
+until you set it up:
+
+1. On the platform, open [C++ games](https://platform.chilichip.eu/sdk-games) and make your game. The number at the end
+   of its address is the game's id.
+2. On the game's page, make a token under **Upload tokens for CI** and copy it.
+3. In your GitHub repository, open **Settings → Secrets and variables → Actions**. Add a **secret** called
+   `CHILI_PLATFORM_TOKEN` with the token, and a **variable** called `CHILI_GAME_ID` with the id.
+
+Each release then uploads one build, with the tag and release notes as its note. A reviewer checks it before anyone can
+play it. After that you set it live on the game's page: first on **testing**, then on **public**. CI never sets a build
+live. Bump `version` in `metadata.yml` for each release, since that is what players see.
+
+The whole path to players is in [Publishing a game](https://sdk.chilichip.eu/guides/publishing/).
+
 [Detailed instructions for the VGC Zero](https://sdk.chilichip.eu/getting-started/build-console/)
 
 Platform and editor specific instructions are in the
