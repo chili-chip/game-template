@@ -333,11 +333,15 @@ jobs:
           name: game-blit
           path: game
       - name: Install the chilichip CLI
-        run: pipx install https://github.com/chili-chip/chilichip-cli/releases/download/v0.9.0/chilichip-0.9.0-py3-none-any.whl
+        run: |
+          # Its packages: only PyPI releases older than 7 days, as Dependabot waits (chili-platform #199).
+          python3 -m venv cli
+          cli/bin/pip install pip==26.3
+          cli/bin/pip install --uploaded-prior-to P7D https://github.com/chili-chip/chilichip-cli/releases/download/v0.9.0/chilichip-0.9.0-py3-none-any.whl
       # The token only reaches this step. The release text goes through env, so
       # nothing in it can run as a command.
       - name: Upload the build
-        run: chilichip publish game/*.blit --game "$GAME_ID" --note="$TAG $NOTES"
+        run: cli/bin/chilichip publish game/*.blit --game "$GAME_ID" --note="$TAG $NOTES"
         env:
           CHILI_PLATFORM_TOKEN: ${{ secrets.CHILI_PLATFORM_TOKEN }}
           GAME_ID: ${{ vars.CHILI_GAME_ID }}
