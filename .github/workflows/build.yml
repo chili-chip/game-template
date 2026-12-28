@@ -102,13 +102,17 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt update && sudo apt install ${{matrix.apt-packages}}
-          pip3 install 32blit "bitstring<5"
+          # Only PyPI releases older than 7 days, as Dependabot waits (chili-platform #199).
+          python3 -m pip install pip==26.3
+          python3 -m pip install --uploaded-prior-to P7D 32blit "bitstring<5"
 
       - name: Install Windows deps
         if: runner.os == 'Windows'
         shell: bash
         run: |
-          python -m pip install 32blit "bitstring<5"
+          # Only PyPI releases older than 7 days, as Dependabot waits (chili-platform #199).
+          python -m pip install pip==26.3
+          python -m pip install --uploaded-prior-to P7D 32blit "bitstring<5"
 
       - name: Setup Emscripten cache
         if: matrix.name == 'Emscripten'
@@ -250,7 +254,10 @@ jobs:
           path: 32blit-sdk
 
       - name: Install the 32blit tools
-        run: pip3 install --user --break-system-packages 32blit "bitstring<5"
+        run: |
+          # Only PyPI releases older than 7 days, as Dependabot waits (chili-platform #199).
+          python3 -m pip install --user --break-system-packages pip==26.3
+          python3 -m pip install --uploaded-prior-to P7D --user --break-system-packages 32blit "bitstring<5"
 
       # Pushes build one ABI to keep CI short; releases build all of them.
       - name: Build
